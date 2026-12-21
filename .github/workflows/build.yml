@@ -1,0 +1,107 @@
+name: Build
+
+# Every pull request and every push to main runs the checks and builds the
+# Windows installer.
+#
+# Releases happen by themselves: when main gets a package.json version that
+# has no release yet, this publishes one with the installer attached. The
+# installed app reads latest.yml from the newest release and updates itself.
+# So: bump the version in the PR, merge it, done.
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: build-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      # package-lock.json is not committed, so this is npm install, not npm ci.
+      - run: npm install --no-audit --no-fund
+      - run: npm run check
+      - run: npm test
+
+      - name: Is this version already released?
+        id: version
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          v="v$(node -p "require('./package.json').version")"
+          echo "tag=$v" >> "$GITHUB_OUTPUT"
+          if gh release view "$v" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            echo "released=true" >> "$GITHUB_OUTPUT"
+            if [ "${{ github.event_name }}" = "pull_request" ]; then
+              echo "::warning title=Version not bumped::$v is already released. Bump \"version\" in package.json, or merging this will not ship an update."
+            fi
+          else
+            echo "released=false" >> "$GITHUB_OUTPUT"
+            echo "$v has no release yet."
+          fi
+
+      - name: Build installer
+        run: npx electron-builder --win --publish never
+        env:
+          CSC_IDENTITY_AUTO_DISCOVERY: 'false'
+
+      - uses: actions/upload-artifact@v4
+        if: github.event_name == 'workflow_dispatch'
+        continue-on-error: true
+        with:
+          name: Palstar-installer
+          path: dist/*.exe
+          if-no-files-found: error
+          retention-days: 3
+
+      - name: Publish the release (the app's auto-updater reads it)
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main' && steps.version.outputs.released == 'false'
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ steps.version.outputs.tag }}
+          name: Palstar ${{ steps.version.outputs.tag }}
+          target_commitish: ${{ github.sha }}
+          generate_release_notes: true
+          make_latest: 'true'
+          fail_on_unmatched_files: true
+          files: |
+            dist/*.exe
+            dist/*.exe.blockmap
+            dist/latest.yml
+
+  # the overlay and tour run under a virtual display on Linux
+  smoke:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install --no-audit --no-fund
+      - run: sudo apt-get update && sudo apt-get install -y xvfb
+      - name: Click through every page and the overlay
+        run: |
+          mkdir -p tour ud
+          PALSTAR_USERDATA="$PWD/ud" PALSTAR_SMOKE=tour PALSTAR_TOUR="$PWD/tour" \
+          PALSTAR_WORLD="$PWD/test/fixtures/world1-oodle" \
+          PALSTAR_ANSWERS='{"stage":"mid","goals":["breed","bosses","base"],"mode":"solo","platform":"steam","hard":"no","mods":"yes","overlay":"full"}' \
+          xvfb-run -a npx electron . --no-sandbox
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: tour-screenshots
+          path: tour/*.png
+          retention-days: 7

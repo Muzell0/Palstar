@@ -1,0 +1,23 @@
+{
+  "ModName": "Palstar Bridge",
+  "PackageName": "PalstarBridge",
+  "Version": "1.0.0",
+  "DebugMode": false,
+  "Author": "Palstar",
+  "Description": "Writes your position and map markers to a small file so the Palstar overlay can draw a live minimap. Reads only; changes nothing in the game.",
+  "Dependencies": [
+    "UE4SSExperimentalPW"
+  ],
+  "Tags": [
+    "UE4SS",
+    "User Interface"
+  ],
+  "InstallRule": [
+    {
+      "Type": "Lua",
+      "Targets": [
+        "./Scripts"
+      ]
+    }
+  ]
+}

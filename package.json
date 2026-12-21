@@ -1,0 +1,85 @@
+{
+  "name": "palstar",
+  "productName": "Palstar",
+  "version": "1.0.0",
+  "description": "A free Palworld companion and in-game overlay that builds a plan around how you play",
+  "license": "GPL-3.0-or-later",
+  "author": "Angelo",
+  "homepage": "https://github.com/Muzell0/Palstar",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/Muzell0/Palstar.git"
+  },
+  "type": "module",
+  "main": "src/main/main.js",
+  "private": true,
+  "scripts": {
+    "start": "electron .",
+    "test": "vitest run",
+    "check": "node scripts/check.mjs",
+    "build-data": "node scripts/build-data.mjs",
+    "dist": "electron-builder --win --publish never"
+  },
+  "dependencies": {
+    "electron-updater": "^6.8.11",
+    "ooz-wasm": "^2.0.0"
+  },
+  "devDependencies": {
+    "electron": "^39.8.10",
+    "electron-builder": "^26.18.0",
+    "fengari": "^0.1.4",
+    "vitest": "^3.2.7"
+  },
+  "build": {
+    "appId": "com.angelo.palstar",
+    "productName": "Palstar",
+    "copyright": "Angelo",
+    "directories": {
+      "output": "dist",
+      "buildResources": "build"
+    },
+    "files": [
+      "src/**/*",
+      "data/**/*",
+      "mod/**/*",
+      "assets/**/*",
+      "package.json",
+      "LICENSE",
+      "NOTICE.md"
+    ],
+    "asar": false,
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "icon": "assets/icon.ico"
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "Palstar",
+      "runAfterFinish": true,
+      "deleteAppDataOnUninstall": false,
+      "installerIcon": "assets/icon.ico",
+      "uninstallerIcon": "assets/icon.ico",
+      "uninstallDisplayName": "Palstar",
+      "artifactName": "Palstar-Setup-${version}.${ext}"
+    },
+    "publish": [
+      {
+        "provider": "github",
+        "owner": "Muzell0",
+        "repo": "Palstar",
+        "releaseType": "release"
+      }
+    ]
+  }
+}

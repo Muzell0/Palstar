@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self' palstar:; img-src 'self' palstar: data:; style-src 'self' palstar: 'unsafe-inline'; script-src 'self' palstar:">
+  <title>Palstar overlay</title>
+  <link rel="stylesheet" href="../shared/theme.css">
+  <link rel="stylesheet" href="overlay.css">
+</head>
+<body>
+  <div id="search" class="hidden">
+    <div class="bar"><span class="logo">✦</span><input id="q" type="text" placeholder="Search pals, bosses, passives, places" autocomplete="off" spellcheck="false"><span class="kbd">Esc</span></div>
+    <div id="results"></div>
+  </div>
+  <div id="cards"></div>
+  <div id="nextup" class="hidden"></div>
+  <div id="minimap" class="hidden"><canvas></canvas><div class="mm-info"></div></div>
+  <script type="module" src="overlay.js"></script>
+</body>
+</html>
