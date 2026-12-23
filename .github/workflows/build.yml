@@ -99,8 +99,10 @@ jobs:
           PALSTAR_WORLD="$PWD/test/fixtures/world1-oodle" \
           PALSTAR_ANSWERS='{"stage":"mid","goals":["breed","bosses","base"],"mode":"solo","platform":"steam","hard":"no","mods":"yes","overlay":"full"}' \
           xvfb-run -a npx electron . --no-sandbox
+      # screenshots are a bonus: a full artifact quota must not fail the build
       - uses: actions/upload-artifact@v4
         if: always()
+        continue-on-error: true
         with:
           name: tour-screenshots
           path: tour/*.png

@@ -1,6 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import path from 'node:path';
 import fs from 'node:fs';
+import os from 'node:os';
 import { fileURLToPath } from 'node:url';
 import { loadGame } from './helpers.js';
 import { readWorld, findWorlds } from '../src/save/world.js';
@@ -56,7 +57,7 @@ describe('world', () => {
     await expect(readWorld(here, game)).rejects.toThrow(/Level\.sav/);
   });
   it('finds worlds in a save folder', async () => {
-    const tmp = fs.mkdtempSync(path.join(fs.realpathSync('/tmp'), 'palstar-'));
+    const tmp = fs.mkdtempSync(path.join(fs.realpathSync(os.tmpdir()), 'palstar-'));
     const w = path.join(tmp, '76561198000000000', 'ABCDEF');
     fs.mkdirSync(w, { recursive: true });
     for (const f of ['Level.sav', 'LevelMeta.sav']) fs.copyFileSync(fx(`world1-oodle/${f}`), path.join(w, f));

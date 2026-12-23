@@ -2,6 +2,7 @@ import { describe, it, expect } from 'vitest';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { parseLive, liveCandidates } from '../src/main/live.js';
 import { parseLibraryFolders, installBridge, bridgeInstalled, fromGameFolder, MOD_FOLDER } from '../src/main/mod.js';
 import { toMap } from '../src/core/coords.js';
@@ -55,7 +56,7 @@ describe('mod install', () => {
     fs.mkdirSync(path.join(where.workshop, '111'), { recursive: true });
     fs.writeFileSync(path.join(where.workshop, '111', 'Info.json'), JSON.stringify({ ModName: 'UE4SS Experimental (Palworld)', PackageName: 'UE4SSExperimentalPW' }));
     expect(bridgeInstalled(where)).toBe(false);
-    const src = fileURLToPathSafe(new URL('../mod/PalstarBridge', import.meta.url));
+    const src = fileURLToPath(new URL('../mod/PalstarBridge', import.meta.url));
     const r = installBridge(src, where);
     expect(r.ue4ss).toBe(true);
     expect(/^\d+$/.test(MOD_FOLDER)).toBe(true);
@@ -68,4 +69,3 @@ describe('mod install', () => {
   });
 });
 
-function fileURLToPathSafe(u) { return decodeURIComponent(u.pathname); }
